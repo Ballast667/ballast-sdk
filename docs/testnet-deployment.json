@@ -1,0 +1,221 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "contracts": {
+    "oracle": "CBYMBW5EPBWLQ3BL35URVCOVTCB74UW6NLYNPQDZLNKPFTHCWZK24ZKM",
+    "pool": "CBERCQ2ME5CFDPTKMXTKLNQIRLV3NDJEKYO2XZIOE4TCHZLE3FQIY3IF",
+    "liquidator": "CAC75GIC3HFO4SBK7PWFXPM3RQ3OMKV3TXQEVD6PJFLRG7ALQTLO6NNB",
+    "redeemer": "CDV5NJZOYIZMXXUPBIJ5VE4O5XIP7N7WKFDVQA4CY7Y6HGENB556YILC",
+    "backstop": "CC5X3F2DYZK2Y5IAPS73W2RS7F47UXAYRZZ6Y6KFVJZ77SWEQP4KGUD3",
+    "factory": "CBA7KIFHWKZK4A7VCNVJFW3FVJYD5YKKZ5ODNHG2U424JKSBPANIOOYK",
+    "fund": "CCLODNXBLOUHGZKQ7ENOAOBTNBZXF6UMGIFPXP5PFAYAC3IBIDHBUP2W",
+    "usdc": "CDV4HF6COD4OYDRXNBRWC6LH44EENXS5EXRW7AJMB3SCFQHIEEXMAEPA",
+    "blnd": "CASC3KK4ZD75BTBGRFFFDTZZNYMUTGA3OVVMVHHSJIMVMOSC73AUCEWL"
+  },
+  "accounts": {
+    "operator": "GDWGKMRRRD2RJFA5PKLZXVVSC2VYT3UH5TMAAOBUSLPKHSUTEP4KV7VP",
+    "borrower": "GBKWGBGU2THUDLC7RUNLD75MMQQ2HVV3WYCFZMWXS2DUKQ6OLPQHJIF4"
+  },
+  "healthFactor": {
+    "before": 1.0687499,
+    "afterShock": 0.9832499
+  },
+  "profit": "54048547",
+  "transactions": [
+    {
+      "step": "set AUTH_REQUIRED and AUTH_REVOCABLE",
+      "hash": "c17708f0cf7b6c5465909fc94b4feba74d52cf5fbc00f1d8631b040207fb2e83"
+    },
+    {
+      "step": "operator trustlines",
+      "hash": "642653bec9eaab2b339bd6d13131087574a465146e2a62a1d65ee84e7d120af1"
+    },
+    {
+      "step": "borrower trustlines",
+      "hash": "03072ba2372fc720ca8563c4ca93288cfc50ecd1c775d9e6f8000bb583b7696a"
+    },
+    {
+      "step": "authorize borrower and issue FUND",
+      "hash": "8f81028368463ff03d43873beb510fd6641a8e90b3cd620e8524945e45ddc988"
+    },
+    {
+      "step": "issue USDC and BLND",
+      "hash": "c59a63f174247f60aff25ead08c5cfaa03f9cfc6f15e955630b1723067113e18"
+    },
+    {
+      "step": "deploy FUND asset contract",
+      "hash": "22d320a9d084fb367c5024a8651bc77b4a4d4601c9bfaa93a5e8829386515844"
+    },
+    {
+      "step": "deploy USDC asset contract",
+      "hash": "f117dba3dfdc715860c83c5e87fd81780ef9d3cd6a0e3d1359ba1ecb686d15c3"
+    },
+    {
+      "step": "deploy BLND asset contract",
+      "hash": "75dcebd559488b56d1d219a672b8b56bd51f77e6c02b66d598d8a0ab15e63061"
+    },
+    {
+      "step": "upload comet.wasm",
+      "hash": "e1f8ad775964026e04cda8c961ba29632ab7f58d09afcf3c98f53fe2bd3451b2"
+    },
+    {
+      "step": "deploy comet",
+      "hash": "28fff2cbdbb2a462a4405f686760cc91e61d0e89deee6682066f0da9875f6bd2"
+    },
+    {
+      "step": "init",
+      "hash": "9a48ee86e3f6e48b74491bf63efbc7f372f9690f69d6629fd1b9e9818d192cf1"
+    },
+    {
+      "step": "join_pool",
+      "hash": "c607a95bdacad4ed77305547a7c6cc0f705eb706ebc194bba5df388046a19824"
+    },
+    {
+      "step": "upload emitter.wasm",
+      "hash": "b113e4c0789632dba6d1c4cc9a9591bc899fd1816af065a28727d2a0d2047a78"
+    },
+    {
+      "step": "deploy emitter",
+      "hash": "2bb7cff0509877d2d953c2b1226e50702d66d138ebaa11e8076e0d814e22ebf7"
+    },
+    {
+      "step": "make emitter the BLND admin",
+      "hash": "70f3fb24db92913dd658f0f38acb3aea87b7f3ebfd1ff0e9612e7ba2378321c0"
+    },
+    {
+      "step": "initialize",
+      "hash": "cf881462370495da20843185ef6d043c22bd4a624def316ff6852381afe4cbf6"
+    },
+    {
+      "step": "upload backstop.wasm",
+      "hash": "aa93627a8f5140b4af3647b14491c7c759124cf185e5a7591f4626f96febbad6"
+    },
+    {
+      "step": "deploy backstop",
+      "hash": "fc9c4abaecb0b6797d8aee114f0205cdbcdcbe175c69a1504fe302dd71b7579b"
+    },
+    {
+      "step": "upload pool.wasm",
+      "hash": "2e6e3d98da5cf9a54a11fda7e1ae2c49e72dc542185cbf7c427b8885afc54f0d"
+    },
+    {
+      "step": "upload pool_factory.wasm",
+      "hash": "9650d7f5bbf269092e143575c77065c95398de08522925c9ba426cbd42c15f36"
+    },
+    {
+      "step": "deploy pool factory",
+      "hash": "6cdd5249dc0e73fa540bf13d43ff10ee4d31de05dbba69c5359ee9ac38e44cc2"
+    },
+    {
+      "step": "upload nav_oracle.wasm",
+      "hash": "92d41a480aaa45c1cbe71a1146350dd0e1c02e308dd1c0cd176ad342f0572418"
+    },
+    {
+      "step": "deploy nav_oracle",
+      "hash": "8c8b982e31a5546b9216b6c4a8fe1c37fe49cd5edae95124b90f475f3394ff0e"
+    },
+    {
+      "step": "add_asset",
+      "hash": "45887123b854652f6f8f97e97b39c8f630596ba141d17412b52fef1759117215"
+    },
+    {
+      "step": "add_pegged_asset",
+      "hash": "740a758a2ca4921f91674660b1274b21a553d653cbae13e67450c399464ff34e"
+    },
+    {
+      "step": "create pool",
+      "hash": "9b17c5d2a4f6f2affc8e7c07f3cb5f0a6fef94973c43d75c8c7ebfa28e6d6db4"
+    },
+    {
+      "step": "queue_set_reserve",
+      "hash": "16fb2e5cef5941b25bf45afd1d0edba484afef5c03b2b22b1a71f048ff623ad5"
+    },
+    {
+      "step": "set_reserve",
+      "hash": "58666ade9d4336d931e3171f0bd5ac6d89ca372d740cd58a87299c80f32c7eef"
+    },
+    {
+      "step": "queue_set_reserve",
+      "hash": "875876d998a5395a0fb0c0b93b3f4c6050b1cbae201edd0e6063917fb270d614"
+    },
+    {
+      "step": "set_reserve",
+      "hash": "daa0699bab6c81a2ca34a1297d36676f12c30212ccf8ed4250567aeeebeb7126"
+    },
+    {
+      "step": "deposit",
+      "hash": "2af34360a1ddf55ae48da3b98b9381003a90c3691f925276874495192942f0cd"
+    },
+    {
+      "step": "set_status",
+      "hash": "93b90339396e1a7636eccf8fb2166f52d923be806781dff5f8cc363f9a0ea81f"
+    },
+    {
+      "step": "update_status",
+      "hash": "6815e576194913d483e88622d97e960344cc37595563e65618e75303678f4072"
+    },
+    {
+      "step": "upload mock_redeemer.wasm",
+      "hash": "e9534daf41a6daaa2ba3c6510d89c4d5be1c42e6c68b580f26f02e43184cc71a"
+    },
+    {
+      "step": "deploy mock_redeemer",
+      "hash": "aa7a25bf0507c1b386e792be5430f8e35a92ff7d6bcf1f2ed4dad9aade23c05a"
+    },
+    {
+      "step": "upload liquidator.wasm",
+      "hash": "a297b7a40b83fd3854063e8a674a5ab63460590fec408d915150d3b50343864b"
+    },
+    {
+      "step": "deploy liquidator",
+      "hash": "35dece7bd5f3de53b59ccfc5e9d6532ebd4c4d3e7b7ad4518353f02323ac163b"
+    },
+    {
+      "step": "set_keeper",
+      "hash": "b60ff2d9d930974268117fb8729dc8b966acca775ed192bacfbebffda57f8476"
+    },
+    {
+      "step": "set_redeemer",
+      "hash": "2051014b2203b3362ea724c87833adbf2c6d6714f57e66c5e2ed462172413190"
+    },
+    {
+      "step": "issuer authorizes pool",
+      "hash": "b8865e42cbb5a5db1b0252f949285a54ccae32b7f9ff644e827219cb2dc96310"
+    },
+    {
+      "step": "issuer authorizes liquidator",
+      "hash": "6b4e6537b37d01faa5c11f68760b29602613e50aa4f0ab690f6d0fedadd69c56"
+    },
+    {
+      "step": "issuer authorizes redeemer",
+      "hash": "e6a453fd236101895abf996ba2dfde1a5dcededb990de90f6df3ab364b2c5000"
+    },
+    {
+      "step": "transfer",
+      "hash": "a21f843f66ab055837380465d9d35b5fc11a106579a4c7433966e8cd1906a9e5"
+    },
+    {
+      "step": "transfer",
+      "hash": "868237a295feb24c2ad2dca151afd93a6ef4fceb9f4b58491ecedae665bfc918"
+    },
+    {
+      "step": "push_nav 10000000",
+      "hash": "6344cd6556055890de1e27051a44f74478713de37b907283e47352591067a018"
+    },
+    {
+      "step": "borrow 800 USDC against 1000 FUND",
+      "hash": "d4ee4e1a127616587c993079ec2c889c1ba3789299338beb4d43c1e3c48aae0f"
+    },
+    {
+      "step": "force_nav",
+      "hash": "b17e93c2bd61d08ce9cb6f8fb19ab114b50562f7b71f5f82c8ca3ef68ff8c242"
+    },
+    {
+      "step": "set_nav",
+      "hash": "bc11b510d4640d86f7f969f6da312c6d0be0e0df57d853b12f8dcad7894e47a3"
+    },
+    {
+      "step": "keeper liquidation (fill, repay, withdraw, redeem)",
+      "hash": "c9f85a1e5234d1325d84f68cf67319cdeebd09457aea00caf7ae15838bfee477"
+    }
+  ]
+}
