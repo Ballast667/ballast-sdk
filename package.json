@@ -1,0 +1,51 @@
+{
+  "name": "@ballast667/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for Ballast: NAV relayer, Blend health reads and a redemption-aware liquidation keeper on Stellar",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ballast667/ballast-sdk.git"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write src test examples",
+    "format:check": "prettier --check src test examples",
+    "test": "vitest run",
+    "example:setup": "tsx examples/testnet-pool-setup.ts",
+    "example:keeper": "tsx examples/run-keeper.ts",
+    "example:health": "tsx examples/read-health.ts",
+    "example:relay": "tsx examples/relay-nav.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
