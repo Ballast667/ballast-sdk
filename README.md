@@ -1,5 +1,7 @@
 # ballast-sdk
 
+**Documentation:** <https://joseph-6.gitbook.io/ballast-documentation/>
+
 TypeScript SDK for [ballast-contracts](https://github.com/Ballast667/ballast-contracts): relay issuer-signed NAV,
 read Blend v2 position health and run a keeper that liquidates fund-token collateral through redemption.
 
@@ -116,3 +118,13 @@ Keys come from environment variables; never commit them. See [SECURITY.md](SECUR
 ## Contributing and license
 
 [CONTRIBUTING.md](CONTRIBUTING.md), starter backlog in [docs/wave-issues.md](docs/wave-issues.md). [Apache-2.0](LICENSE).
+
+## Maintainers
+
+| Name | GitHub |
+| --- | --- |
+| Adeniyi Eniola | [Ennyblack](https://github.com/Ennyblack) |
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Ballast667/ballast-sdk)](https://github.com/Ballast667/ballast-sdk/graphs/contributors)
