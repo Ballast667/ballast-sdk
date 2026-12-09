@@ -12,6 +12,7 @@ const chain = new RpcChain({ ...network(), signer });
 const relayer = new Relayer({
   oracle: new NavOracle(chain, required("NAV_ORACLE_ID")),
   issuer: required("ISSUER_PUBLIC_KEY"),
+  now: () => chain.networkTime(),
 });
 for (const result of await relayer.relay(parseFeed(await readFile(file, "utf8")))) {
   console.log(`${result.report.timestamp} ${result.status} ${result.detail ?? ""}`);

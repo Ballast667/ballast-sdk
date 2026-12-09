@@ -7,15 +7,17 @@ import {
   Networks,
   rpc,
   scValToNative,
+  TimeoutInfinite,
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
 
 /**
- * Upper time bound of a transaction. It is computed from the local clock, so it
- * is generous enough to survive a machine that runs a few minutes behind.
+ * How many ledgers a submitted transaction stays valid (about 5 minutes). The
+ * bound is a ledger number, not a time, so a local clock that is behind or ahead
+ * of the network cannot make a transaction expire before it is sent.
  */
-const TX_TIMEOUT_SECONDS = 300;
+export const TX_VALID_LEDGERS = 60;
 
 export interface InvokeResult {
   hash: string;
@@ -73,11 +75,21 @@ export class RpcChain implements Chain {
     }
   }
 
-  private build(source: Account, contractId: string, method: string, args: xdr.ScVal[]) {
-    return new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: this.passphrase })
+  private build(
+    source: Account,
+    contractId: string,
+    method: string,
+    args: xdr.ScVal[],
+    maxLedger?: number,
+  ) {
+    const builder = new TransactionBuilder(source, {
+      fee: BASE_FEE,
+      networkPassphrase: this.passphrase,
+    })
       .addOperation(new Contract(contractId).call(method, ...args))
-      .setTimeout(TX_TIMEOUT_SECONDS)
-      .build();
+      .setTimeout(TimeoutInfinite);
+    if (maxLedger !== undefined) builder.setLedgerbounds(0, maxLedger);
+    return builder.build();
   }
 
   async read(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<unknown> {
@@ -89,8 +101,11 @@ export class RpcChain implements Chain {
 
   async invoke(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<InvokeResult> {
     if (!this.signer) throw new Error("RpcChain was created without a signer");
-    const account = await this.server.getAccount(this.signer.publicKey());
-    const tx = this.build(account, contractId, method, args);
+    const [account, latest] = await Promise.all([
+      this.server.getAccount(this.signer.publicKey()),
+      this.latestLedger(),
+    ]);
+    const tx = this.build(account, contractId, method, args, latest + TX_VALID_LEDGERS);
     const sim = await this.server.simulateTransaction(tx);
     if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(method, sim.error);
     const prepared = rpc.assembleTransaction(tx, sim).build();
@@ -112,5 +127,10 @@ export class RpcChain implements Chain {
 
   async latestLedger(): Promise<number> {
     return (await this.server.getLatestLedger()).sequence;
+  }
+
+  /** Close time of the latest ledger in Unix seconds: the clock contracts see. */
+  async networkTime(): Promise<bigint> {
+    return BigInt((await this.server.getLatestLedger()).closeTime);
   }
 }

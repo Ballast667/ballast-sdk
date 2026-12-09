@@ -23,6 +23,7 @@ import {
   rpc,
   scValToNative,
   StrKey,
+  TimeoutInfinite,
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
@@ -36,6 +37,7 @@ import {
   reserveConfigScVal,
   RpcChain,
   scval,
+  TX_VALID_LEDGERS,
   signNav,
   type KeeperAction,
 } from "../src/index.js";
@@ -79,10 +81,17 @@ async function send(
   operations: xdr.Operation[],
   contractOperation = false,
 ): Promise<unknown> {
-  const account = await server.getAccount(signer.publicKey());
+  const [account, latest] = await Promise.all([
+    server.getAccount(signer.publicKey()),
+    server.getLatestLedger(),
+  ]);
   const builder = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase });
   for (const operation of operations) builder.addOperation(operation);
-  let tx = builder.setTimeout(300).build();
+  // Bounded by ledger number, so a local clock behind the network does not matter.
+  let tx = builder
+    .setTimeout(TimeoutInfinite)
+    .setLedgerbounds(0, latest.sequence + TX_VALID_LEDGERS)
+    .build();
   // Contract operations need a simulation to get their footprint and resource fee.
   if (contractOperation) tx = await server.prepareTransaction(tx);
   tx.sign(signer);
@@ -319,11 +328,15 @@ for (const [holder, amount] of [
 
 const operatorChain = chainFor(operator);
 const navOracle = new NavOracle(operatorChain, oracle);
-const relayer = new Relayer({ oracle: navOracle, issuer: navKey.publicKey() });
+const relayer = new Relayer({
+  oracle: navOracle,
+  issuer: navKey.publicKey(),
+  now: () => operatorChain.networkTime(),
+});
 
 /** The issuer signs a NAV with the current ledger time and the relayer pushes it. */
 async function publish(nav: bigint) {
-  const timestamp = BigInt(Math.floor(Date.now() / 1000) - 10);
+  const timestamp = await operatorChain.networkTime();
   const signature = signNav(navKey, { oracleId: oracle, assetId: fund, nav, timestamp });
   const [result] = await relayer.relay([{ assetId: fund, nav, timestamp, signature }]);
   console.log(`ok  relay NAV ${nav}: ${result!.status}`);
@@ -351,7 +364,7 @@ if ((await publish(shocked)) !== "exceeds-max-change") throw new Error("breaker 
 await invoke(operator, oracle, "force_nav", [
   stellarAsset(fund),
   i128(shocked),
-  u64(Math.floor(Date.now() / 1000) - 10),
+  u64(await operatorChain.networkTime()),
 ]);
 await invoke(operator, redeemer, "set_nav", [i128(shocked)]);
 const after = await operatorPool.health(borrower.publicKey());

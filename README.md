@@ -37,10 +37,10 @@ STELLAR_RPC_URL=... BLEND_POOL_ID=C... BORROWER=G... npm run example:health
 
 | Export | Purpose |
 |---|---|
-| `RpcChain` | Soroban RPC adapter implementing `Chain` (`read`, `invoke`, `latestLedger`) |
+| `RpcChain` | Soroban RPC adapter implementing `Chain` (`read`, `invoke`, `latestLedger`), plus `networkTime` (latest ledger close time) |
 | `NavOracle` | `lastPrice`, `latestRecord`, `pushNav`, `maxChangeBps`, `decimals` |
 | `buildNavMessage`, `signNav`, `verifyNav` | The signed NAV format, byte-identical to the contract |
-| `Relayer`, `parseFeed` | Verify signature, ordering, clock and breaker bound, then push |
+| `Relayer`, `parseFeed` | Verify signature, ordering, clock and breaker bound, then push. Pass `now: () => chain.networkTime()` to check against the ledger clock |
 | `BlendPool` | `positions`, `reserves`, `health`, `auction`, `planLiquidation`, `createAuction` |
 | `reserveConfigScVal` | Argument for `queue_set_reserve` |
 | `computeHealth`, `auctionModifiers` | Pure Blend v2 math |
@@ -102,8 +102,10 @@ liquidate. No existing keys or contract ids are needed; keys stay in memory.
 * Unit tests use fakes. `example:setup` ran end to end on testnet on 2026-12-07 (borrow, NAV shock, auction,
   liquidation through redemption; transaction hashes in [docs/testnet-deployment.json](docs/testnet-deployment.json)),
   which exercises the RPC adapter, relayer, pool helpers and keeper. `example:health` was also run against that
-  pool. `example:keeper` and `example:relay` have not been run on their own.
-* Transaction time bounds come from the local clock; a clock more than 5 minutes behind gets `tx_too_late`.
+  pool. On 2026-12-08 `example:relay` pushed two signed reports to a testnet oracle and held back a third that
+  exceeded the circuit breaker, and `example:keeper` ran in dry-run mode against the 2026-12-07 pool.
+* Transactions are valid for `TX_VALID_LEDGERS` (60) ledgers, bounded by ledger number, so the local clock does not
+  affect them. The examples take NAV timestamps from the network clock.
 * The keeper watches a list you provide; it does not discover borrowers from events.
 * It always tries to fill 100% of an auction, so working capital must cover the whole debt.
 

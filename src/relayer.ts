@@ -55,15 +55,19 @@ export interface RelayerOptions {
   oracle: NavOracle;
   /** Issuer ed25519 public key as a G... strkey. */
   issuer: string;
-  /** Unix seconds; injectable for tests. */
-  now?: () => bigint;
+  /**
+   * Current time in Unix seconds, used for the "from the future" check. Defaults
+   * to the local clock; pass `() => chain.networkTime()` to use the ledger clock
+   * the contract checks against.
+   */
+  now?: () => bigint | Promise<bigint>;
 }
 
 /** Matches `MAX_FUTURE_SKEW` in the contract. */
 const MAX_FUTURE_SKEW = 60n;
 
 export class Relayer {
-  private readonly now: () => bigint;
+  private readonly now: () => bigint | Promise<bigint>;
 
   constructor(private readonly options: RelayerOptions) {
     this.now = options.now ?? (() => BigInt(Math.floor(Date.now() / 1000)));
@@ -80,7 +84,9 @@ export class Relayer {
     const { oracle, issuer } = this.options;
     const fields = { oracleId: oracle.contractId, ...report };
     if (!verifyNav(issuer, fields, report.signature)) return { report, status: "bad-signature" };
-    if (report.timestamp > this.now() + MAX_FUTURE_SKEW) return { report, status: "from-future" };
+    if (report.timestamp > (await this.now()) + MAX_FUTURE_SKEW) {
+      return { report, status: "from-future" };
+    }
     try {
       const last = await oracle.latestRecord(report.assetId);
       if (last) {

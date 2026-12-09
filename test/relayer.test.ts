@@ -72,6 +72,18 @@ describe("Relayer", () => {
     expect(pushNav).not.toHaveBeenCalled();
   });
 
+  it("can use an asynchronous clock such as the network's", async () => {
+    const { oracle } = fakeOracle(null);
+    const networkClock = new Relayer({
+      oracle,
+      issuer: issuer.publicKey(),
+      now: () => Promise.resolve(3_000n),
+    });
+    // 2_100 is "from the future" for a local clock at 2_000, not for a network at 3_000.
+    expect((await relayer(oracle).relay([report(1_000n, 2_100n)]))[0]?.status).toBe("from-future");
+    expect((await networkClock.relay([report(1_000n, 2_100n)]))[0]?.status).toBe("pushed");
+  });
+
   it("reports a submission failure and keeps going", async () => {
     const { oracle, pushNav } = fakeOracle(null);
     pushNav.mockRejectedValueOnce(new Error("rpc down"));
