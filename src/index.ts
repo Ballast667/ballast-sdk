@@ -1,4 +1,5 @@
 export * from "./chain.js";
+export * from "./deploy.js";
 export * from "./health.js";
 export * from "./keeper.js";
 export * from "./liquidator.js";
