@@ -84,6 +84,7 @@ so export them or use `node --env-file`).
 | Script | What it does |
 |---|---|
 | `npm run example:health` | Read one position's health factor |
+| `npm run example:health-table` | Read `BORROWERS` sorted by health factor, marking positions below 1.1 |
 | `npm run example:keeper` | Run the keeper (dry run by default) |
 | `npm run example:relay -- feed.json` | Push signed NAV reports |
 | `npm run example:setup` | Plan (or with `DRY_RUN=0`, run) the whole flow on testnet: deploy, borrow, NAV shock, liquidation |
