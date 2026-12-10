@@ -33,6 +33,7 @@
     "example:setup": "tsx examples/testnet-pool-setup.ts",
     "example:keeper": "tsx examples/run-keeper.ts",
     "example:health": "tsx examples/read-health.ts",
+    "example:health-table": "tsx examples/health-table.ts",
     "example:relay": "tsx examples/relay-nav.ts"
   },
   "dependencies": {
