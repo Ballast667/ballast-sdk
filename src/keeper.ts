@@ -4,6 +4,7 @@
  * as simulation shows at least `minProfit`.
  */
 import { ContractCallError } from "./chain.js";
+import { auctionModifiers, fillPercentForCapital, type ReserveInfo } from "./health.js";
 import { LIQUIDATOR_UNPROFITABLE, type Liquidator } from "./liquidator.js";
 import type { BlendPool } from "./pool.js";
 
@@ -16,7 +17,15 @@ export type KeeperAction =
   | { user: string; type: "error"; message: string };
 
 export interface KeeperOptions {
-  pool: Pick<BlendPool, "health" | "auction" | "planLiquidation" | "createAuction">;
+  pool: Pick<BlendPool, "health" | "auction" | "planLiquidation" | "createAuction"> & {
+    reserves?: () => Promise<ReserveInfo[]>;
+  };
+  /**
+   * Optional callback returning the liquidator's available working capital in
+   * underlying units for a debt asset. When provided alongside `pool.reserves`,
+   * auction fills are sized to available capital (0..100%).
+   */
+  workingCapital?: (assetId: string) => Promise<bigint> | bigint;
   liquidator: Pick<Liquidator, "simulate" | "liquidate">;
   latestLedger: () => Promise<number>;
   /** Borrowers to watch. */
@@ -64,19 +73,37 @@ export class Keeper {
       return { user, type: "auction-created", percent: plan.percent, healthFactor };
     }
 
-    if ((await this.options.latestLedger()) < auction.block) {
+    const ledger = await this.options.latestLedger();
+    if (ledger < auction.block) {
       return { user, type: "waiting", reason: "auction has not started" };
     }
+
+    let fillPercent = 100;
+    if (this.options.workingCapital && pool.reserves && Object.keys(auction.bid).length > 0) {
+      const reserves = await pool.reserves();
+      const { bid: bidMod } = auctionModifiers(auction.block, ledger);
+      const balances = new Map<string, bigint>();
+      for (const assetId of Object.keys(auction.bid)) {
+        balances.set(assetId, await this.options.workingCapital(assetId));
+      }
+      fillPercent = fillPercentForCapital(auction.bid, reserves, balances, bidMod);
+      if (fillPercent <= 0) {
+        return { user, type: "waiting", reason: "insufficient working capital" };
+      }
+    }
+
     try {
-      const expected = await liquidator.simulate(user, 100, minProfit);
-      if (dryRun) return { user, type: "would-act", detail: `liquidate for ${expected}` };
+      const expected = await liquidator.simulate(user, fillPercent, minProfit);
+      if (dryRun) {
+        return { user, type: "would-act", detail: `liquidate ${fillPercent}% for ${expected}` };
+      }
     } catch (error) {
       if (error instanceof ContractCallError && error.code === LIQUIDATOR_UNPROFITABLE) {
         return { user, type: "waiting", reason: "not yet profitable" };
       }
       throw error;
     }
-    const sent = await liquidator.liquidate(user, 100, minProfit);
+    const sent = await liquidator.liquidate(user, fillPercent, minProfit);
     return { user, type: "liquidated", profit: BigInt(sent.value as bigint), hash: sent.hash };
   }
 
