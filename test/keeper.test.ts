@@ -95,3 +95,65 @@ describe("Keeper.tick", () => {
     expect(onAction).toHaveBeenCalledOnce();
   });
 });
+
+describe("Keeper working-capital partial fills", () => {
+  const debtAsset = "CUSDC";
+  const reserve = {
+    index: 0,
+    assetId: debtAsset,
+    decimals: 7,
+    cFactor: 9_000_000n,
+    lFactor: 10_000_000n,
+    bRate: 1_000_000_000_000n,
+    dRate: 1_250_000_000_000n, // 1.25 underlying per dToken
+  };
+
+  function setupWithCapital(capital: bigint, dTokens = 1_000n) {
+    const base = setup({ auctionBlock: 400 });
+    base.pool.auction.mockResolvedValue({
+      bid: { [debtAsset]: dTokens },
+      lot: { CFUND: 1_500n },
+      block: 400,
+    });
+    const poolWithReserves = {
+      ...base.pool,
+      reserves: vi.fn().mockResolvedValue([reserve]),
+    };
+    const options: KeeperOptions = {
+      ...base.options,
+      pool: poolWithReserves,
+      workingCapital: async () => capital,
+    };
+    return { ...base, options };
+  }
+
+  it("fills 100% when working capital covers the full auction bid", async () => {
+    // 1_000 dTokens * 1.25 dRate = 1_250 underlying required
+    const { liquidator, options } = setupWithCapital(2_000n);
+    const [action] = await new Keeper(options).tick();
+    expect(action).toMatchObject({ type: "liquidated", profit: 64n });
+    expect(liquidator.simulate).toHaveBeenCalledWith("alice", 100, 1n);
+    expect(liquidator.liquidate).toHaveBeenCalledWith("alice", 100, 1n);
+  });
+
+  it("sizes a partial fill percentage when capital covers only part of the bid", async () => {
+    // 500 / 1_250 = 40%
+    const { liquidator, options } = setupWithCapital(500n);
+    const [action] = await new Keeper(options).tick();
+    expect(action).toMatchObject({ type: "liquidated", profit: 64n });
+    expect(liquidator.simulate).toHaveBeenCalledWith("alice", 40, 1n);
+    expect(liquidator.liquidate).toHaveBeenCalledWith("alice", 40, 1n);
+  });
+
+  it("waits without simulating when working capital is zero or too small for 1%", async () => {
+    const { liquidator, options } = setupWithCapital(0n);
+    const [action] = await new Keeper(options).tick();
+    expect(action).toEqual({
+      user: "alice",
+      type: "waiting",
+      reason: "insufficient working capital",
+    });
+    expect(liquidator.simulate).not.toHaveBeenCalled();
+    expect(liquidator.liquidate).not.toHaveBeenCalled();
+  });
+});

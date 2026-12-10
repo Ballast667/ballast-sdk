@@ -81,3 +81,36 @@ export function auctionModifiers(
   if (elapsed <= 200) return { lot: elapsed / 200, bid: 1 };
   return { lot: 1, bid: Math.max(0, 1 - (elapsed - 200) / 200) };
 }
+
+/**
+ * Computes the maximum integer auction fill percentage (0..100) affordable with the
+ * liquidator's available working capital, given the auction's dToken bid amounts,
+ * reserve `d_rate` values, and optional Dutch auction bid modifier (<= 1).
+ */
+export function fillPercentForCapital(
+  bidDTokens: Record<string, bigint>,
+  reserves: ReserveInfo[],
+  availableCapital: Map<string, bigint>,
+  bidModifier = 1,
+): number {
+  const entries = Object.entries(bidDTokens).filter(([, dTokens]) => dTokens > 0n);
+  if (entries.length === 0) return 100;
+
+  const byAsset = new Map(reserves.map((r) => [r.assetId, r]));
+  const clampedMod = Math.max(0, Math.min(1, bidModifier));
+  const modScaled = BigInt(Math.ceil(clampedMod * Number(SCALAR_7)));
+
+  let maxPercent = 100;
+  for (const [assetId, dTokens] of entries) {
+    const reserve = byAsset.get(assetId);
+    if (!reserve) throw new Error(`unknown bid reserve ${assetId}`);
+    const fullUnderlying = mulCeil(dTokens, reserve.dRate, SCALAR_12);
+    const required = mulCeil(fullUnderlying, modScaled, SCALAR_7);
+    if (required <= 0n) continue;
+    const avail = availableCapital.get(assetId) ?? 0n;
+    if (avail <= 0n) return 0;
+    const pct = Number((avail * 100n) / required);
+    if (pct < maxPercent) maxPercent = pct;
+  }
+  return Math.max(0, Math.min(100, Math.floor(maxPercent)));
+}
