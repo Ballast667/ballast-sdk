@@ -1,3 +1,4 @@
+export * from "./discovery.js";
 export * from "./chain.js";
 export * from "./health.js";
 export * from "./keeper.js";
