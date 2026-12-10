@@ -33,7 +33,8 @@
     "example:setup": "tsx examples/testnet-pool-setup.ts",
     "example:keeper": "tsx examples/run-keeper.ts",
     "example:health": "tsx examples/read-health.ts",
-    "example:relay": "tsx examples/relay-nav.ts"
+    "example:relay": "tsx examples/relay-nav.ts",
+    "example:relay-http": "tsx examples/relay-http.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
